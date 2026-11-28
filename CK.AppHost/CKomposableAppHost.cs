@@ -52,11 +52,12 @@ public static class CKomposableAppHost
     public static int Run( string[] args )
     {
         IAppHostRunner? runner = null;
+        ActivityMonitor? monitor = null;
         IHost host;
         try
         {
             var assembly = GetEntryAssembly();
-            var monitor = CreateBuilderMonitor();
+            monitor = CreateBuilderMonitor();
             var map = LoadMap( assembly, monitor );
             runner = FindRunner( map );
             host = Build( args,
@@ -68,7 +69,7 @@ public static class CKomposableAppHost
         }
         catch( Exception ex )
         {
-            ReportFailure( ex );
+            ReportFailure( ex, monitor );
             if( runner != null )
             {
                 try
@@ -109,19 +110,25 @@ public static class CKomposableAppHost
                                           ?? Throw.InvalidOperationException<Assembly>( "No entry assembly: the assembly that contains the generated code must be specified." );
 
     // The monitor of the builder: its logs are replayed once the monitoring is configured.
-    static ActivityMonitor CreateBuilderMonitor() => new ActivityMonitor( ActivityMonitorOptions.WithInitialReplay, nameof( IHostApplicationBuilder ) );
+    internal static ActivityMonitor CreateBuilderMonitor() => new ActivityMonitor( ActivityMonitorOptions.WithInitialReplay, nameof( IHostApplicationBuilder ) );
 
     static IStObjMap LoadMap( Assembly assembly, IActivityMonitor monitor )
         => StObjContextRoot.Load( assembly, monitor )
            ?? Throw.InvalidOperationException<IStObjMap>( $"Unable to load the generated code of '{assembly.GetName().Name}': build its Builder." );
 
     // The standard error always (the monitoring may not be configured yet, or already disposed with the host), and the
-    // monitoring when it is still active.
-    static void ReportFailure( Exception ex )
+    // monitoring when it is still active. A failure before the monitoring is configured (the generated code can't be
+    // loaded, for instance) loses the logs of the builder's monitor: its warnings and errors (the reason) are written
+    // on the standard error.
+    static void ReportFailure( Exception ex, ActivityMonitor? builderMonitor = null )
     {
         try
         {
             Console.Error.WriteLine( $"The host failed: {ex.Message}" );
+            if( CK.Monitoring.GrandOutput.Default == null && builderMonitor != null )
+            {
+                WriteBuilderWarnings( builderMonitor, Console.Error );
+            }
             Console.Error.WriteLine( ex );
             if( CK.Monitoring.GrandOutput.Default != null ) ActivityMonitor.StaticLogger.Fatal( "The host failed.", ex );
         }
@@ -129,6 +136,23 @@ public static class CKomposableAppHost
         {
             // Nothing more can be done: the exit code says it.
         }
+    }
+
+    /// <summary>
+    /// Writes the warnings and errors that the builder's monitor keeps for its initial replay (when the monitoring is not
+    /// configured, nothing else reads them).
+    /// </summary>
+    /// <param name="builderMonitor">The monitor of the builder (see <see cref="CreateBuilderMonitor"/>).</param>
+    /// <param name="w">The target writer.</param>
+    internal static void WriteBuilderWarnings( ActivityMonitor builderMonitor, System.IO.TextWriter w )
+    {
+        if( builderMonitor.Output.MaxInitialReplayCount == null ) return;
+        w.WriteLine( "The warnings and errors of the host's builder:" );
+        var warnings = new LogClamper( new LogFilter( LogLevelFilter.Warn, LogLevelFilter.Warn ), true );
+        var client = builderMonitor.Output.RegisterClient( new ActivityMonitorTextWriterClient( w.Write, warnings ),
+                                                           out _,
+                                                           replayInitialLogs: true );
+        builderMonitor.Output.UnregisterClient( client );
     }
 
     /// <summary>
