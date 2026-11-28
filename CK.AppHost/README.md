@@ -96,9 +96,9 @@ static IHost Build( string[] args,
   assembly is "App.Host": see `ConfigurationTemplate` in CK.Configuration). An Opened fleet (`"MaxInstanceCount"`) also
   runs a dynamic instance: its index, after the configured ones (`--Instance=3`). A missing or unknown instance in a
   fleet, an `"Instance"` in a host that is not a fleet, fail the start.
-- **The values burnt by the build** (`CK.AppIdentity.CompiledConfiguration`: the values restricted to the `Compile`
-  level) are added as a source after the others: a configured value that differs, or that a lock covers, is ignored with
-  a warning. The values are never logged.
+- **The values burnt by the build** (the `CompiledConfiguration` of the generated map, an `ICKomposableMap`: the values
+  restricted to the `Compile` level) are added as a source after the others: a configured value that differs, or that a
+  lock covers, is ignored with a warning. The values are never logged.
 - **The secrets are resolved last** (see the next section).
 
 ## A runner: a package that runs the host

@@ -267,10 +267,9 @@ public static class CKomposableAppHost
     /// The .NET environment of a host built for a deployment: the environment of the full name of its party, burnt by its
     /// build ("Sample/$Front/#Production" is "Production"). Null for a development build (nothing is burnt).
     /// </summary>
-    internal static string? GetBurntEnvironmentName( IStObjMap map )
+    internal static string? GetBurntEnvironmentName( ICKomposableMap map )
     {
-        if( map.StObjs.Obtain( typeof( CK.AppIdentity.CompiledConfiguration ) ) is not CK.AppIdentity.CompiledConfiguration compiled
-            || !compiled.Values.TryGetValue( "CK-AppIdentity:FullName", out var fullName )
+        if( !map.CompiledConfiguration.Values.TryGetValue( "CK-AppIdentity:FullName", out var fullName )
             || fullName == null )
         {
             return null;
@@ -291,19 +290,16 @@ public static class CKomposableAppHost
     }
 
     /// <summary>
-    /// The values that the build burnt in the generated code (<see cref="CK.AppIdentity.CompiledConfiguration"/>: the values
+    /// The values that the build burnt in the generated code (<see cref="ICKomposableMap.CompiledConfiguration"/>: the values
     /// restricted to the Compile level by a "$LOCK" or a package) are added as the last source: nothing outside the build
     /// changes them. A value of the other sources that differs from a burnt one, or that a lock covers without being burnt,
     /// is ignored with a warning (the deployed configuration lags behind the build). The values are never logged (a
     /// connection string is a secret).
     /// </summary>
-    internal static void ApplyCompiledConfiguration( IActivityMonitor monitor, ConfigurationManager configuration, IStObjMap map )
+    internal static void ApplyCompiledConfiguration( IActivityMonitor monitor, ConfigurationManager configuration, ICKomposableMap map )
     {
-        if( map.StObjs.Obtain( typeof( CK.AppIdentity.CompiledConfiguration ) ) is not CK.AppIdentity.CompiledConfiguration compiled
-            || (compiled.Values.Count == 0 && compiled.Locks.Count == 0) )
-        {
-            return;
-        }
+        var compiled = map.CompiledConfiguration;
+        if( compiled.IsEmpty ) return;
         var burnt = new Dictionary<string, string?>( compiled.Values, StringComparer.OrdinalIgnoreCase );
         foreach( var (path, value) in compiled.Values )
         {
