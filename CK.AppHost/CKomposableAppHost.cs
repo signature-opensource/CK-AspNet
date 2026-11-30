@@ -317,8 +317,9 @@ public static class CKomposableAppHost
     /// The values that the build burnt in the generated code (<see cref="ICKomposableMap.CompiledConfiguration"/>: the values
     /// restricted to the Compile level by a "$LOCK" or a package) are added as the last source: nothing outside the build
     /// changes them. A value of the other sources that differs from a burnt one, or that a lock covers without being burnt,
-    /// is ignored with a warning (the deployed configuration lags behind the build). The values are never logged (a
-    /// connection string is a secret).
+    /// is ignored with a warning (the deployed configuration lags behind the build). A declaration (<c>"true"</c>) above
+    /// a burnt value becomes the section of the burnt values (a section can't have a value and children). The values are
+    /// never logged (a connection string is a secret).
     /// </summary>
     internal static void ApplyCompiledConfiguration( IActivityMonitor monitor, ConfigurationManager configuration, ICKomposableMap map )
     {
@@ -338,6 +339,25 @@ public static class CKomposableAppHost
             if( value == null || burnt.ContainsKey( path ) || !compiled.IsLocked( path ) ) continue;
             monitor.Warn( $"The configuration value '{path}' is locked by the build: it is ignored." );
             burnt[path] = null;
+        }
+        // A configured value above a burnt value: a section can't have a value and children. A declaration ("true":
+        // a client feature declared without its section, whose keys the engine burns) becomes the section of the
+        // burnt values; any other value is ignored with a warning (the burnt values win).
+        foreach( var (path, value) in compiled.Values )
+        {
+            if( value == null ) continue;
+            for( int i = path.LastIndexOf( ':' ); i > 0; i = path.LastIndexOf( ':', i - 1 ) )
+            {
+                var parent = path[..i];
+                if( burnt.ContainsKey( parent ) ) continue;
+                var configured = configuration[parent];
+                if( configured == null ) continue;
+                if( !configured.Equals( "true", StringComparison.OrdinalIgnoreCase ) )
+                {
+                    monitor.Warn( $"The configuration value '{parent}' is above the compile time value '{path}': it is ignored." );
+                }
+                burnt[parent] = null;
+            }
         }
         configuration.AddInMemoryCollection( burnt );
         monitor.Info( $"{compiled.Values.Count} compile time configuration value(s) applied." );

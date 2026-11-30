@@ -35,6 +35,27 @@ public class CompiledConfigurationTests
     }
 
     [Test]
+    public void a_declaration_above_a_burnt_value_becomes_its_section()
+    {
+        // A client feature declared by "true" in the appsettings.json whose ProjectPath is burnt by the engine.
+        var map = new FakeMap( new CompiledConfiguration( [new( "Local:PartyClient:App:TypeScript:ProjectPath", "Clients/App" )], [] ) );
+        var configuration = new ConfigurationManager();
+        configuration.AddInMemoryCollection( new Dictionary<string, string?>
+        {
+            { "Local:PartyClient:App:TypeScript", "true" },
+            { "Local:PartyClient:App:NgApp", "true" }
+        } );
+        CKomposableAppHost.ApplyCompiledConfiguration( TestHelper.Monitor, configuration, map );
+        configuration["Local:PartyClient:App:TypeScript"].ShouldBeNull();
+        configuration["Local:PartyClient:App:TypeScript:ProjectPath"].ShouldBe( "Clients/App" );
+        configuration["Local:PartyClient:App:NgApp"].ShouldBe( "true" );
+        // A section can't have a value and children: the host copies its configuration into such sections.
+        var copy = new MutableConfigurationSection( "Host" );
+        copy.Add( configuration.AsEnumerable() );
+        copy["Local:PartyClient:App:TypeScript:ProjectPath"].ShouldBe( "Clients/App" );
+    }
+
+    [Test]
     public void an_empty_compiled_configuration_changes_nothing()
     {
         var configuration = new ConfigurationManager();
