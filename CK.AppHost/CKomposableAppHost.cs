@@ -227,7 +227,7 @@ public static class CKomposableAppHost
         // A fleet: the instance is chosen before anything reads the configuration.
         ApplyInstance( monitor, builder.Configuration, assembly );
 
-        // The secrets last: a handle may be a burnt value, or a value of the instance.
+        // The secrets last: a handle may be a value of the instance (a secret of the Compile level is burnt by its value).
         ApplySecrets( monitor, builder.Configuration );
 
         // Both do nothing when the process doesn't run as a service.
@@ -382,34 +382,17 @@ public static class CKomposableAppHost
     }
 
     /// <summary>
-    /// Adds a folder of secrets as a configuration source: each file is a secret named after it, "__" separating the
-    /// segments of the name (as in an environment variable: "Enlist__Worker2" is the secret "Enlist:Worker2"), its value
-    /// is its content without one final line break. The files whose name starts with a '.' are ignored (the "..data" of a
-    /// Kubernetes volume), so are the sub folders. A missing folder, an invalid name, an empty value throw. The names are
-    /// logged, never the values.
+    /// Adds a folder of secrets as a configuration source (<see cref="ConfigurationSecret.TryReadDirectory"/>: a file per
+    /// secret, "__" separating the segments of its name). A missing folder, an invalid name, an empty value throw. The
+    /// names are logged, never the values.
     /// </summary>
     internal static void AddSecretsDirectory( IActivityMonitor monitor, ConfigurationManager configuration, string folder, string source )
     {
-        if( !Directory.Exists( folder ) ) Throw.InvalidOperationException( $"The folder of secrets '{folder}' ({source}) doesn't exist." );
-        var secrets = new List<KeyValuePair<string, string?>>();
-        foreach( var file in Directory.EnumerateFiles( folder ).Order( StringComparer.Ordinal ) )
-        {
-            var fileName = Path.GetFileName( file );
-            if( fileName.StartsWith( '.' ) ) continue;
-            var name = fileName.Replace( "__", ":" );
-            if( !ConfigurationSecret.IsValidName( name ) )
-            {
-                Throw.InvalidOperationException( $"Invalid secret file '{fileName}' in '{folder}' ({source}): its name is the name of the secret, segments separated by \"__\" made of letters, digits, '_' and '-'." );
-            }
-            var value = File.ReadAllText( file );
-            if( value.EndsWith( "\r\n", StringComparison.Ordinal ) ) value = value[..^2];
-            else if( value.EndsWith( '\n' ) ) value = value[..^1];
-            if( value.Length == 0 ) Throw.InvalidOperationException( $"The secret file '{fileName}' in '{folder}' ({source}) is empty." );
-            secrets.Add( new KeyValuePair<string, string?>( $"{ConfigurationSecret.SectionName}:{name}", value ) );
-        }
-        if( secrets.Count == 0 ) return;
-        configuration.AddInMemoryCollection( secrets );
-        monitor.Info( $"{secrets.Count} secret(s) read from '{folder}' ({source}): '{secrets.Select( kv => kv.Key[(ConfigurationSecret.SectionName.Length + 1)..] ).Concatenate( "', '" )}'." );
+        if( !ConfigurationSecret.TryReadDirectory( folder, out var read, out var error ) ) Throw.InvalidOperationException( $"{error} ({source})" );
+        if( read.Count == 0 ) return;
+        var names = read.Keys.Order( StringComparer.Ordinal ).ToList();
+        configuration.AddInMemoryCollection( names.Select( n => new KeyValuePair<string, string?>( $"{ConfigurationSecret.SectionName}:{n}", read[n] ) ) );
+        monitor.Info( $"{names.Count} secret(s) read from '{folder}' ({source}): '{names.Concatenate( "', '" )}'." );
     }
 
     /// <summary>
