@@ -28,7 +28,6 @@ namespace CK.AppIdentity;
 /// required): its model is <see cref="ForwardedHeadersOptionConfiguration"/>.
 /// </summary>
 [PartyFeatureOption( "ForwardedHeaders", TypeActivation.Optional )]
-[Configuration<ForwardedHeadersOptionConfiguration>]
 public sealed class ForwardedHeadersOption : HttpEndpointOption
 {
     /// <summary>

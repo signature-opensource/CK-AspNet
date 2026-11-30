@@ -19,7 +19,6 @@ namespace CK.AppIdentity;
 /// scheme and host of its requests).
 /// </summary>
 [PartyFeatureOption( "InProcess", TypeActivation.Optional )]
-[Configuration<InProcessHttpEndpointOptionConfiguration>]
 public sealed class InProcessHttpEndpointOption : HttpEndpointOption
 {
     /// <summary>

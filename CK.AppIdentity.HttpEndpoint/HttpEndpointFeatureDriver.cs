@@ -39,10 +39,9 @@ namespace CK.AppIdentity;
 /// </para>
 /// </summary>
 [PartyFeature( "HttpEndpoint", TypeActivation.Optional )]
-[Configuration<HttpEndpointConfiguration>]
 // The URLs are the ones of a deployment: each one writes its own.
 [ConfigurationPerDeployment( "Party:Urls" )]
-public sealed class HttpEndpointFeatureDriver : ApplicationIdentityStaticFeatureDriver, IDevRunningStatusContributor
+public sealed class HttpEndpointFeatureDriver : ApplicationIdentityStaticFeatureDriver<HttpEndpointConfiguration>, IDevRunningStatusContributor
 {
     /// <summary>
     /// The configuration key of the feature, in the "Local" section.
@@ -166,7 +165,7 @@ public sealed class HttpEndpointFeatureDriver : ApplicationIdentityStaticFeature
     {
         const string path = $"Local:{ConfigurationKey}";
         // The model is read (and checked: an unknown key, the exclusive Urls and Kestrel...) before the setup.
-        var m = GetModel<HttpEndpointConfiguration>( ApplicationIdentityService );
+        var m = GetModel( ApplicationIdentityService );
         var urls = m.EffectiveUrls;
         if( !TryGetOptions( monitor, out var options ) ) return null;
         // An option can provide the server of the endpoint (HttpEndpointOption.ServerUrl): then Kestrel is not used.
