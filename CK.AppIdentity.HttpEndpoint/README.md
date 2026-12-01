@@ -85,9 +85,9 @@ The web application doesn't handle the console nor the process lifetime: the hos
 The endpoint is configured further by its options: what a package adds to its web application when the party enables
 it. An option is a [party component option](https://github.com/signature-opensource/CK-AppIdentity/blob/stable/CK.AppIdentity/PartyComponentOptions/README.md)
 of the `HttpEndpointFeatureDriver`: a class that specializes [`HttpEndpointOption`](HttpEndpointOption.cs), decorated
-with `[PartyFeatureOption( "Name", TypeActivation.X )]`. Its key in `Local:HttpEndpoint` is the name declared by this
-attribute: `true` or a section enables it, `false` disables it, and its activation applies when the key is absent
-(`Optional`: disabled, `ByDefault`: enabled).
+with `[PartyFeatureOption( "Name" )]`. Its key in `Local:HttpEndpoint` is the name declared by this
+attribute: `true` or a section enables it, `false` disables it, and when the key is absent it is disabled (an opt-in
+option, the default) or enabled (`OptOut = true`).
 
 - Its configuration is its model (a parameter of its constructor whose type is a configuration model, an `IConfigurationModel`: the `InProcess` and `ForwardedHeaders` options have one), or
   its constructor reads and checks its `IConfiguration` (an invalid value throws): an invalid configuration, or an

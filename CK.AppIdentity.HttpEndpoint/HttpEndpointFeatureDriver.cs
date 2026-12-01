@@ -38,7 +38,7 @@ namespace CK.AppIdentity;
 /// The party is ready once the endpoint is started (or when this feature has nothing to start).
 /// </para>
 /// </summary>
-[PartyFeature( "HttpEndpoint", TypeActivation.Optional )]
+[PartyFeature( "HttpEndpoint" )]
 // The URLs are the ones of a deployment: each one writes its own.
 [ConfigurationPerDeployment( "Party:Urls" )]
 public sealed class HttpEndpointFeatureDriver : ApplicationIdentityStaticFeatureDriver<HttpEndpointConfiguration>, IDevRunningStatusContributor

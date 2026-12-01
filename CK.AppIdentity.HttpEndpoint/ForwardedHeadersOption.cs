@@ -27,7 +27,7 @@ namespace CK.AppIdentity;
 /// An invalid configuration is an error (the proxies are never trusted by default: "KnownProxies" or "KnownNetworks" is
 /// required): its model is <see cref="ForwardedHeadersOptionConfiguration"/>.
 /// </summary>
-[PartyFeatureOption( "ForwardedHeaders", TypeActivation.Optional )]
+[PartyFeatureOption( "ForwardedHeaders" )]
 public sealed class ForwardedHeadersOption : HttpEndpointOption
 {
     /// <summary>

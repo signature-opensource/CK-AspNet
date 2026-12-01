@@ -18,7 +18,7 @@ namespace CK.AppIdentity;
 /// The endpoint then has no "Urls" nor "Kestrel": this URL is its <see cref="RunningHttpEndpoint.DefaultUrl"/> (and the
 /// scheme and host of its requests).
 /// </summary>
-[PartyFeatureOption( "InProcess", TypeActivation.Optional )]
+[PartyFeatureOption( "InProcess" )]
 public sealed class InProcessHttpEndpointOption : HttpEndpointOption
 {
     /// <summary>
