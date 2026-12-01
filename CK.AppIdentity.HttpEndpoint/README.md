@@ -89,7 +89,7 @@ with `[PartyFeatureOption( "Name", TypeActivation.X )]`. Its key in `Local:HttpE
 attribute: `true` or a section enables it, `false` disables it, and its activation applies when the key is absent
 (`Optional`: disabled, `ByDefault`: enabled).
 
-- Its configuration is its model (a parameter of its constructor whose type is a `[ConfigurationModel]` class: the `InProcess` and `ForwardedHeaders` options have one), or
+- Its configuration is its model (a parameter of its constructor whose type is a configuration model, an `IConfigurationModel`: the `InProcess` and `ForwardedHeaders` options have one), or
   its constructor reads and checks its `IConfiguration` (an invalid value throws): an invalid configuration, or an
   option that can't be created, fails the setup of the party.
 - `HttpEndpointOption.ConfigureServices` configures the services of the web application, before the contributions of

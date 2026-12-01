@@ -11,7 +11,6 @@ namespace CK.AppIdentity;
 /// or a <see cref="Kestrel"/> section, unless an option provides the server of the endpoint
 /// (<see cref="HttpEndpointOption.ServerUrl"/>). The other keys of the section are its options.
 /// </summary>
-[ConfigurationModel]
 public sealed class HttpEndpointConfiguration : IConfigurationModel
 {
     /// <summary>

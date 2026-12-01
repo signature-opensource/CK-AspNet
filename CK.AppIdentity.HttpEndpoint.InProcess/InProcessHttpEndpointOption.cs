@@ -63,7 +63,6 @@ public sealed class InProcessHttpEndpointOption : HttpEndpointOption
 /// The configuration of the <see cref="InProcessHttpEndpointOption"/>: <c>"InProcess": true</c> or
 /// <c>"InProcess": { "Url": "app://localhost" }</c>.
 /// </summary>
-[ConfigurationModel]
 public sealed class InProcessHttpEndpointOptionConfiguration : IConfigurationModel
 {
     /// <summary>
