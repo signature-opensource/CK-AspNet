@@ -4,7 +4,8 @@ A party of an AppIdentity application is a Generic Host. Being a web server is o
 "HttpEndpoint" feature of the root party starts its `WebApplication` once the party is initialized, and stops it
 before the party stops. A local party has one endpoint: one origin (its public URL), one pipeline. The endpoint is
 configured with the party, in its `Local:HttpEndpoint` section, not by the ASP.NET defaults (`"Urls"`, `"Kestrel"`,
-`ASPNETCORE_URLS`).
+`ASPNETCORE_URLS`). It is a feature of the local parties only (`[PartyFeature( "HttpEndpoint", LocalOnly = true )]`): a
+remote never has it.
 
 It builds on [CK.AspNet](../CK.AspNet/README.md) (`CKBuild` builds the web application) and on
 [CK.AppIdentity](https://github.com/signature-opensource/CK-AppIdentity/blob/stable/CK.AppIdentity/README.md):
