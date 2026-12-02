@@ -15,8 +15,10 @@ public sealed class HttpEndpointConfiguration : IConfigurationModel
 {
     /// <summary>
     /// Gets the URLs of the endpoint (each one may hold several URLs separated by ';', like ASP.NET's "urls"): the first one
-    /// is the default URL of the endpoint. The URLs are the ones of a deployment: each one writes its own.
+    /// is the default URL of the endpoint. The URLs are the ones of a deployment: each one writes its own (a value per
+    /// deployment).
     /// </summary>
+    [ConfigurationPerDeployment]
     public IReadOnlyList<string>? Urls { get; init; }
 
     /// <summary>

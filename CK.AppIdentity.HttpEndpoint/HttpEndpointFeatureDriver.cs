@@ -39,8 +39,6 @@ namespace CK.AppIdentity;
 /// </para>
 /// </summary>
 [PartyFeature( "HttpEndpoint" )]
-// The URLs are the ones of a deployment: each one writes its own.
-[ConfigurationPerDeployment( "Party:Urls" )]
 public sealed class HttpEndpointFeatureDriver : ApplicationIdentityStaticFeatureDriver<HttpEndpointConfiguration>, IDevRunningStatusContributor
 {
     /// <summary>

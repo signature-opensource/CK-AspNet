@@ -100,7 +100,7 @@ static IHost Build( string[] args,
   `[Compile]` values of the models and the values restricted to the `Compile` level) are added as a source after the
   others: a configured value that differs, or that a lock covers, is ignored with a warning. The values are never logged.
 - **The host sections** that every host reads are declared for the tools
-  (`[assembly: ConfigurationAnchor]`, CK.Abstractions): `"Logging"` (described by the schemastore's
+  (`[assembly: ConfigurationHostSection]`, CK.Abstractions): `"Logging"` (described by the schemastore's
   `appsettings.json#/definitions/logging`) and `"CK-Monitoring"` (free JSON).
 - **The secrets are resolved last** (see the next section).
 
