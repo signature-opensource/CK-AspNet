@@ -27,7 +27,8 @@ public class ForwardedHeadersOptionTests
     {
         var configuration = TestHelper.CreateDefaultEngineConfiguration();
         configuration.FirstBinPath.Path = TestHelper.BinFolder;
-        configuration.FirstBinPath.Types.Add( typeof( ApplicationIdentityService ),
+        configuration.FirstBinPath.Types.Add( typeof( AppIdentityConfiguration ),
+                                              typeof( ApplicationIdentityService ),
                                               typeof( HttpEndpointFeatureDriver ),
                                               typeof( HttpEndpointHostRegistration ),
                                               typeof( PartyComponentOptionDirectory ),
@@ -46,9 +47,9 @@ public class ForwardedHeadersOptionTests
         } );
         var values = new Dictionary<string, string?>
         {
-            ["CK-AppIdentity:FullName"] = "Test/$Server/#Dev",
-            ["CK-AppIdentity:Local:HttpEndpoint"] = "true",
-            ["CK-AppIdentity:Local:HttpEndpoint:Urls"] = "http://127.0.0.1:0"
+            ["AppIdentity:FullName"] = "Test/$Server/#Dev",
+            ["AppIdentity:Local:HttpEndpoint"] = "true",
+            ["AppIdentity:Local:HttpEndpoint:Urls"] = "http://127.0.0.1:0"
         };
         configure?.Invoke( values );
         b.Configuration.AddInMemoryCollection( values );
@@ -80,7 +81,7 @@ public class ForwardedHeadersOptionTests
     [CancelAfter( 20000 )]
     public async Task the_headers_of_a_known_proxy_are_applied_Async( CancellationToken cancel )
     {
-        using var host = BuildHost( c => c["CK-AppIdentity:Local:HttpEndpoint:ForwardedHeaders:KnownProxies"] = "127.0.0.1" );
+        using var host = BuildHost( c => c["AppIdentity:Local:HttpEndpoint:ForwardedHeaders:KnownProxies"] = "127.0.0.1" );
         await host.StartAsync( cancel );
         (await GetClientAsync( host, cancel )).ShouldBe( "https://public.example 203.0.113.7" );
         await host.StopAsync( cancel );
@@ -90,7 +91,7 @@ public class ForwardedHeadersOptionTests
     [CancelAfter( 20000 )]
     public async Task the_headers_of_a_known_network_are_applied_Async( CancellationToken cancel )
     {
-        using var host = BuildHost( c => c["CK-AppIdentity:Local:HttpEndpoint:ForwardedHeaders:KnownNetworks:0"] = "127.0.0.0/8" );
+        using var host = BuildHost( c => c["AppIdentity:Local:HttpEndpoint:ForwardedHeaders:KnownNetworks:0"] = "127.0.0.0/8" );
         await host.StartAsync( cancel );
         (await GetClientAsync( host, cancel )).ShouldBe( "https://public.example 203.0.113.7" );
         await host.StopAsync( cancel );
@@ -103,7 +104,7 @@ public class ForwardedHeadersOptionTests
     {
         using var host = BuildHost( c =>
         {
-            if( mode == "OtherProxy" ) c["CK-AppIdentity:Local:HttpEndpoint:ForwardedHeaders:KnownProxies"] = "10.0.0.12";
+            if( mode == "OtherProxy" ) c["AppIdentity:Local:HttpEndpoint:ForwardedHeaders:KnownProxies"] = "10.0.0.12";
         } );
         await host.StartAsync( cancel );
         var client = await GetClientAsync( host, cancel );
@@ -117,18 +118,18 @@ public class ForwardedHeadersOptionTests
     [TestCase( "InvalidProxy", "'not-an-ip' is not an IP address." )]
     [TestCase( "InvalidNetwork", "'10.0.0.0' is not a CIDR network" )]
     [TestCase( "InvalidHeaders", "Headers' is 'XForwardedNothing': a combination of XForwardedFor" )]
-    [TestCase( "UnknownOptionKey", "Unknown key 'CK-AppIdentity:Local:HttpEndpoint:ForwardedHeaders:Trust'" )]
-    [TestCase( "UnknownEndpointKey", "Unknown key 'CK-AppIdentity:Local:HttpEndpoint:Compression'" )]
+    [TestCase( "UnknownOptionKey", "Unknown key 'AppIdentity:Local:HttpEndpoint:ForwardedHeaders:Trust'" )]
+    [TestCase( "UnknownEndpointKey", "Unknown key 'AppIdentity:Local:HttpEndpoint:Compression'" )]
     [CancelAfter( 20000 )]
     public async Task configuration_errors_fail_the_start_Async( string error, string expected, CancellationToken cancel )
     {
-        const string p = "CK-AppIdentity:Local:HttpEndpoint:";
+        const string p = "AppIdentity:Local:HttpEndpoint:";
         using var host = BuildHost( c =>
         {
             // Strict mode: a configuration problem fails the start (in the "#Dev" environment, it is a warning), with a store
             // that only the current user can write.
-            c["CK-AppIdentity:StrictConfigurationMode"] = "true";
-            c["CK-AppIdentity:StoreRootPath"] = System.IO.Path.Combine( System.IO.Path.GetTempPath(), "CK-AspNet-HttpEndpoint-Tests-Strict" );
+            c["AppIdentity:StrictConfigurationMode"] = "true";
+            c["AppIdentity:StoreRootPath"] = System.IO.Path.Combine( System.IO.Path.GetTempPath(), "CK-AspNet-HttpEndpoint-Tests-Strict" );
             switch( error )
             {
                 case "true": c[p + "ForwardedHeaders"] = "true"; break;

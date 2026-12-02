@@ -21,7 +21,7 @@ names the Kestrel endpoint whose URL is the default one (see `RunningHttpEndpoin
 `Urls` and `Kestrel`, an option can provide the server of the endpoint (see [the server of an option](#the-server-of-an-option)).
 
 ```json
-"CK-AppIdentity": {
+"AppIdentity": {
   "FullName": "Sample/$Front/#Dev",
   "Local": {
     "HttpEndpoint": { "Urls": "http://localhost:5300" }

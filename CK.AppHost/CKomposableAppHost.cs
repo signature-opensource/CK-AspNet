@@ -293,7 +293,7 @@ public static class CKomposableAppHost
     /// </summary>
     internal static string? GetBurntEnvironmentName( ICKomposableMap map )
     {
-        if( !map.CompiledConfiguration.Values.TryGetValue( "CK-AppIdentity:FullName", out var fullName )
+        if( !map.CompiledConfiguration.Values.TryGetValue( "AppIdentity:FullName", out var fullName )
             || fullName == null )
         {
             return null;

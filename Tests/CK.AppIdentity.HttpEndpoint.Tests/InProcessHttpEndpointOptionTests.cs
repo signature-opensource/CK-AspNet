@@ -26,7 +26,8 @@ public class InProcessHttpEndpointOptionTests
     {
         var configuration = TestHelper.CreateDefaultEngineConfiguration();
         configuration.FirstBinPath.Path = TestHelper.BinFolder;
-        configuration.FirstBinPath.Types.Add( typeof( ApplicationIdentityService ),
+        configuration.FirstBinPath.Types.Add( typeof( AppIdentityConfiguration ),
+                                              typeof( ApplicationIdentityService ),
                                               typeof( HttpEndpointFeatureDriver ),
                                               typeof( HttpEndpointHostRegistration ),
                                               typeof( PartyComponentOptionDirectory ),
@@ -45,8 +46,8 @@ public class InProcessHttpEndpointOptionTests
         } );
         var values = new Dictionary<string, string?>
         {
-            ["CK-AppIdentity:FullName"] = "Test/$Server/#Dev",
-            ["CK-AppIdentity:Local:HttpEndpoint"] = "true"
+            ["AppIdentity:FullName"] = "Test/$Server/#Dev",
+            ["AppIdentity:Local:HttpEndpoint"] = "true"
         };
         configure( values );
         b.Configuration.AddInMemoryCollection( values );
@@ -87,8 +88,8 @@ public class InProcessHttpEndpointOptionTests
     {
         using var host = BuildHost( c =>
         {
-            if( config == "true" ) c["CK-AppIdentity:Local:HttpEndpoint:InProcess"] = "true";
-            else c["CK-AppIdentity:Local:HttpEndpoint:InProcess:Url"] = config;
+            if( config == "true" ) c["AppIdentity:Local:HttpEndpoint:InProcess"] = "true";
+            else c["AppIdentity:Local:HttpEndpoint:InProcess:Url"] = config;
         } );
         await host.StartAsync( cancel );
         var endpoint = host.Services.GetRequiredService<HttpEndpointFeatureDriver>().Endpoint;
@@ -101,17 +102,17 @@ public class InProcessHttpEndpointOptionTests
 
     [TestCase( "WithUrls", "InProcessHttpEndpointOption' provides the server of the endpoint (app://localhost): \"Urls\", \"Kestrel\" and \"DefaultEndpoint\" must be removed." )]
     [TestCase( "InvalidUrl", "Url' is 'app://localhost/path': an absolute URL without path is expected" )]
-    [TestCase( "UnknownKey", "Unknown key 'CK-AppIdentity:Local:HttpEndpoint:InProcess:Port'" )]
+    [TestCase( "UnknownKey", "Unknown key 'AppIdentity:Local:HttpEndpoint:InProcess:Port'" )]
     [CancelAfter( 20000 )]
     public async Task configuration_errors_fail_the_start_Async( string error, string expected, CancellationToken cancel )
     {
-        const string p = "CK-AppIdentity:Local:HttpEndpoint:";
+        const string p = "AppIdentity:Local:HttpEndpoint:";
         using var host = BuildHost( c =>
         {
             // Strict mode: a configuration problem fails the start (in the "#Dev" environment, it is a warning), with a store
             // that only the current user can write.
-            c["CK-AppIdentity:StrictConfigurationMode"] = "true";
-            c["CK-AppIdentity:StoreRootPath"] = System.IO.Path.Combine( System.IO.Path.GetTempPath(), "CK-AspNet-HttpEndpoint-Tests-Strict" );
+            c["AppIdentity:StrictConfigurationMode"] = "true";
+            c["AppIdentity:StoreRootPath"] = System.IO.Path.Combine( System.IO.Path.GetTempPath(), "CK-AspNet-HttpEndpoint-Tests-Strict" );
             switch( error )
             {
                 case "WithUrls":

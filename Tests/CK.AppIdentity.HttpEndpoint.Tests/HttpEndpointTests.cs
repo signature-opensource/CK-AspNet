@@ -65,7 +65,8 @@ public class HttpEndpointTests
     {
         var configuration = TestHelper.CreateDefaultEngineConfiguration();
         configuration.FirstBinPath.Path = TestHelper.BinFolder;
-        configuration.FirstBinPath.Types.Add( typeof( ApplicationIdentityService ),
+        configuration.FirstBinPath.Types.Add( typeof( AppIdentityConfiguration ),
+                                              typeof( ApplicationIdentityService ),
                                               typeof( HttpEndpointFeatureDriver ),
                                               typeof( HttpEndpointHostRegistration ),
                                               typeof( PartyComponentOptionDirectory ),
@@ -77,12 +78,9 @@ public class HttpEndpointTests
         _map = (await configuration.RunSuccessfullyAsync()).LoadMap();
     }
 
-    // devStore: the configuration has the "#Dev/Store" of a development solution (a host in Development computes it from
-    // its solution, but the tests set the DefaultStoreRootPath).
     static IHost BuildHost( Action<Dictionary<string, string?>>? configure = null,
                             Action<HostApplicationBuilder>? builder = null,
-                            string environmentName = "Production",
-                            bool devStore = false )
+                            string environmentName = "Production" )
     {
         var b = Host.CreateApplicationBuilder( new HostApplicationBuilderSettings
         {
@@ -92,25 +90,12 @@ public class HttpEndpointTests
         } );
         var values = new Dictionary<string, string?>
         {
-            ["CK-AppIdentity:FullName"] = "Test/$Server/#Dev",
-            ["CK-AppIdentity:Local:HttpEndpoint:Urls"] = "http://127.0.0.1:0"
+            ["AppIdentity:FullName"] = "Test/$Server/#Dev",
+            ["AppIdentity:Local:HttpEndpoint:Urls"] = "http://127.0.0.1:0"
         };
         configure?.Invoke( values );
         b.Configuration.AddInMemoryCollection( values );
-        if( devStore )
-        {
-            b.Services.AddSingleton( ApplicationIdentityServiceConfiguration.Create( TestHelper.Monitor,
-                                                                                     b.Configuration.GetSection( "CK-AppIdentity" ),
-                                                                                     null,
-                                                                                     null,
-                                                                                     CoreApplicationIdentity.DefaultEnvironmentName,
-                                                                                     TestHelper.TestProjectFolder,
-                                                                                     TestHelper.TestProjectFolder.Combine( "TestStore/#Dev/Store" ) ).ShouldNotBeNull() );
-        }
-        else
-        {
-            b.AddApplicationIdentityServiceConfiguration();
-        }
+        b.AddApplicationIdentityServiceConfiguration();
         b.Services.AddScoped<IActivityMonitor, ActivityMonitor>();
         b.Services.AddScoped( sp => sp.GetRequiredService<IActivityMonitor>().ParallelLogger );
         builder?.Invoke( b );
@@ -146,7 +131,7 @@ public class HttpEndpointTests
             root.Description.PublicUrl.ShouldNotBeNull().GetLeftPart( UriPartial.Authority ).ShouldBe( Address( host ) );
             await host.StopAsync( cancel );
         }
-        using( var host = BuildHost( c => c["CK-AppIdentity:Local:PublicUrl"] = "https://public.example.com" ) )
+        using( var host = BuildHost( c => c["AppIdentity:Local:PublicUrl"] = "https://public.example.com" ) )
         {
             await host.StartAsync( cancel );
             host.Services.GetRequiredService<ApplicationIdentityService>().Description.PublicUrl.ShouldBe( new Uri( "https://public.example.com" ) );
@@ -219,7 +204,7 @@ public class HttpEndpointTests
     [CancelAfter( 20000 )]
     public async Task the_default_url_is_the_first_configured_one_and_is_browsable_Async( string urls, string expectedStart, CancellationToken cancel )
     {
-        using var host = BuildHost( c => c["CK-AppIdentity:Local:HttpEndpoint:Urls"] = urls, b => b.ConfigureHttpEndpoint( MapTestRoutes ) );
+        using var host = BuildHost( c => c["AppIdentity:Local:HttpEndpoint:Urls"] = urls, b => b.ConfigureHttpEndpoint( MapTestRoutes ) );
         await host.StartAsync( cancel );
         var endpoint = GetDriver( host ).Endpoint.ShouldNotBeNull();
         var primary = endpoint.DefaultUrl.ShouldNotBeNull();
@@ -238,10 +223,10 @@ public class HttpEndpointTests
     {
         using var host = BuildHost( c =>
         {
-            c.Remove( "CK-AppIdentity:Local:HttpEndpoint:Urls" );
-            c["CK-AppIdentity:Local:HttpEndpoint:Kestrel:Endpoints:A:Url"] = "http://127.0.0.1:0";
-            c["CK-AppIdentity:Local:HttpEndpoint:Kestrel:Endpoints:B:Url"] = "http://[::1]:0";
-            if( defaultEndpoint != null ) c["CK-AppIdentity:Local:HttpEndpoint:DefaultEndpoint"] = defaultEndpoint;
+            c.Remove( "AppIdentity:Local:HttpEndpoint:Urls" );
+            c["AppIdentity:Local:HttpEndpoint:Kestrel:Endpoints:A:Url"] = "http://127.0.0.1:0";
+            c["AppIdentity:Local:HttpEndpoint:Kestrel:Endpoints:B:Url"] = "http://[::1]:0";
+            if( defaultEndpoint != null ) c["AppIdentity:Local:HttpEndpoint:DefaultEndpoint"] = defaultEndpoint;
         }, b => b.ConfigureHttpEndpoint( MapTestRoutes ) );
         await host.StartAsync( cancel );
         var endpoint = GetDriver( host ).Endpoint.ShouldNotBeNull();
@@ -285,7 +270,7 @@ public class HttpEndpointTests
         using var listener = new TcpListener( IPAddress.Loopback, 0 );
         listener.Start();
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        using var host = BuildHost( c => c["CK-AppIdentity:Local:HttpEndpoint:Urls"] = $"http://127.0.0.1:{port}" );
+        using var host = BuildHost( c => c["AppIdentity:Local:HttpEndpoint:Urls"] = $"http://127.0.0.1:{port}" );
         await Should.ThrowAsync<Exception>( () => host.StartAsync( cancel ) );
         GetDriver( host ).Endpoint.ShouldBeNull();
     }
@@ -305,32 +290,32 @@ public class HttpEndpointTests
         {
             // Strict mode: a configuration problem fails the start (in the "#Dev" environment, it is a warning), with a store
             // that only the current user can write.
-            c["CK-AppIdentity:StrictConfigurationMode"] = "true";
-            c["CK-AppIdentity:StoreRootPath"] = System.IO.Path.Combine( System.IO.Path.GetTempPath(), "CK-AspNet-HttpEndpoint-Tests-Strict" );
+            c["AppIdentity:StrictConfigurationMode"] = "true";
+            c["AppIdentity:StoreRootPath"] = System.IO.Path.Combine( System.IO.Path.GetTempPath(), "CK-AspNet-HttpEndpoint-Tests-Strict" );
             switch( error )
             {
                 case "NoEndpoint":
                     // Declared without endpoint.
-                    c.Remove( "CK-AppIdentity:Local:HttpEndpoint:Urls" );
-                    c["CK-AppIdentity:Local:HttpEndpoint"] = "true";
+                    c.Remove( "AppIdentity:Local:HttpEndpoint:Urls" );
+                    c["AppIdentity:Local:HttpEndpoint"] = "true";
                     break;
-                case "UrlsAndKestrel": c["CK-AppIdentity:Local:HttpEndpoint:Kestrel:Limits:MaxRequestBodySize"] = "1000"; break;
+                case "UrlsAndKestrel": c["AppIdentity:Local:HttpEndpoint:Kestrel:Limits:MaxRequestBodySize"] = "1000"; break;
                 case "NamedEndpoint":
                     // The endpoint level is removed.
-                    c.Remove( "CK-AppIdentity:Local:HttpEndpoint:Urls" );
-                    c["CK-AppIdentity:Local:HttpEndpoint:Main:Urls"] = "http://127.0.0.1:0";
+                    c.Remove( "AppIdentity:Local:HttpEndpoint:Urls" );
+                    c["AppIdentity:Local:HttpEndpoint:Main:Urls"] = "http://127.0.0.1:0";
                     break;
-                case "UnknownKey": c["CK-AppIdentity:Local:HttpEndpoint:Compression"] = "true"; break;
+                case "UnknownKey": c["AppIdentity:Local:HttpEndpoint:Compression"] = "true"; break;
                 case "RootUrlsInDevelopment": c["Urls"] = "http://127.0.0.1:0"; break;
-                case "DefaultEndpointWithUrls": c["CK-AppIdentity:Local:HttpEndpoint:DefaultEndpoint"] = "Http"; break;
+                case "DefaultEndpointWithUrls": c["AppIdentity:Local:HttpEndpoint:DefaultEndpoint"] = "Http"; break;
                 case "UnknownDefaultEndpoint":
-                    c.Remove( "CK-AppIdentity:Local:HttpEndpoint:Urls" );
-                    c["CK-AppIdentity:Local:HttpEndpoint:Kestrel:Endpoints:Http:Url"] = "http://127.0.0.1:0";
-                    c["CK-AppIdentity:Local:HttpEndpoint:DefaultEndpoint"] = "Https";
+                    c.Remove( "AppIdentity:Local:HttpEndpoint:Urls" );
+                    c["AppIdentity:Local:HttpEndpoint:Kestrel:Endpoints:Http:Url"] = "http://127.0.0.1:0";
+                    c["AppIdentity:Local:HttpEndpoint:DefaultEndpoint"] = "Https";
                     break;
                 case "ConfiguredTenantDomain":
-                    c["CK-AppIdentity:Parties:0:FullName"] = "Tenant/$Tenant";
-                    c["CK-AppIdentity:Parties:0:Local:HttpEndpoint"] = "true";
+                    c["AppIdentity:Tenants:Tenant:DomainName"] = "Tenant";
+                    c["AppIdentity:Tenants:Tenant:Local:HttpEndpoint"] = "true";
                     break;
             }
         },
@@ -367,7 +352,7 @@ public class HttpEndpointTests
     [CancelAfter( 20000 )]
     public async Task without_the_feature_the_application_configurations_are_ignored_Async( CancellationToken cancel )
     {
-        using var host = BuildHost( c => c["CK-AppIdentity:Local:HttpEndpoint"] = "false", b => b.ConfigureHttpEndpoint( MapTestRoutes ) );
+        using var host = BuildHost( c => c["AppIdentity:Local:HttpEndpoint"] = "false", b => b.ConfigureHttpEndpoint( MapTestRoutes ) );
         await host.StartAsync( cancel );
         GetDriver( host ).Endpoint.ShouldBeNull();
         await host.StopAsync( cancel );
@@ -377,9 +362,24 @@ public class HttpEndpointTests
     [CancelAfter( 20000 )]
     public async Task the_endpoint_is_in_the_running_status_of_a_development_party_Async( CancellationToken cancel )
     {
-        using var host = BuildHost( c => c["CK-AppIdentity:Local:HttpEndpoint:Urls"] = "http://127.0.0.1:0;http://[::1]:0",
+        // The "#Dev/Store" of a development solution: a host in Development computes it from its solution, but the tests
+        // set the DefaultStoreRootPath.
+        AppIdentityTestHelper.DevStoreRootPath = TestHelper.TestProjectFolder.Combine( "TestStore/#Dev/Store" );
+        try
+        {
+            await CheckRunningStatusAsync( cancel );
+        }
+        finally
+        {
+            AppIdentityTestHelper.DevStoreRootPath = default;
+        }
+    }
+
+    static async Task CheckRunningStatusAsync( CancellationToken cancel )
+    {
+        using var host = BuildHost( c => c["AppIdentity:Local:HttpEndpoint:Urls"] = "http://127.0.0.1:0;http://[::1]:0",
                                     b => b.ConfigureHttpEndpoint( MapTestRoutes ),
-                                    devStore: true );
+                                    environmentName: "Development" );
         await host.StartAsync( cancel );
         var path = host.Services.GetRequiredService<DevRunningStatusFeatureDriver>().FilePath;
         path.IsEmptyPath.ShouldBeFalse( "The DevRunningStatus feature is active." );

@@ -24,12 +24,12 @@ public class SecretTests
     [Test]
     public void a_handle_is_replaced_by_the_value_of_its_secret()
     {
-        var c = Create( ("CK-AppIdentity:Local:AuthCenter:Oidc:Google:ClientSecret:$SECRET", "Google:ClientSecret"),
+        var c = Create( ("AppIdentity:Local:AuthCenter:Oidc:Google:ClientSecret:$SECRET", "Google:ClientSecret"),
                         ("SqlServer:DefaultDatabaseConnectionString:$SECRET", "Db"),
                         ("Secrets:Google:ClientSecret", "g-secret"),
                         ("Secrets:Db", "Server=.;Database=Db") );
         CKomposableAppHost.ApplySecrets( TestHelper.Monitor, c );
-        c["CK-AppIdentity:Local:AuthCenter:Oidc:Google:ClientSecret"].ShouldBe( "g-secret" );
+        c["AppIdentity:Local:AuthCenter:Oidc:Google:ClientSecret"].ShouldBe( "g-secret" );
         c["SqlServer:DefaultDatabaseConnectionString"].ShouldBe( "Server=.;Database=Db" );
     }
 

@@ -69,7 +69,7 @@ public class CompiledConfigurationTests
     [TestCase( null, null )]
     public void the_burnt_environment_is_the_one_of_the_party( string? fullName, string? environment )
     {
-        KeyValuePair<string, string?>[] values = fullName == null ? [] : [new( "CK-AppIdentity:FullName", fullName )];
+        KeyValuePair<string, string?>[] values = fullName == null ? [] : [new( "AppIdentity:FullName", fullName )];
         CKomposableAppHost.GetBurntEnvironmentName( new FakeMap( new CompiledConfiguration( values, [] ) ) ).ShouldBe( environment );
     }
 }

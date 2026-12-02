@@ -2,6 +2,7 @@ using CK.AppIdentity;
 using CK.Core;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System;
@@ -39,7 +40,7 @@ public static class AspNetServerTestHelperExtensions
     /// </para>
     /// </summary>
     /// <param name="map">The StObjMap of the party.</param>
-    /// <param name="identity">Optional configuration of the "CK-AppIdentity" section.</param>
+    /// <param name="identity">Optional configuration of the "AppIdentity" section.</param>
     /// <param name="configureHost">Optional configuration of the host (its services, its environment...), before the map is registered.</param>
     /// <param name="configureEndpoint">Optional configuration of the web application of the endpoint (its routes with <c>AppendApplicationBuilder</c>...).</param>
     /// <returns>A running party.</returns>
@@ -58,7 +59,7 @@ public static class AspNetServerTestHelperExtensions
                 EnvironmentName = Environments.Production,
                 ContentRootPath = TestHelper.TestProjectFolder
             } );
-            var c = new MutableConfigurationSection( "CK-AppIdentity" );
+            var c = new MutableConfigurationSection( "AppIdentity" );
             {
                 c["FullName"] = "Test/$Server";
                 identity?.Invoke( c );
@@ -73,9 +74,9 @@ public static class AspNetServerTestHelperExtensions
                     c["Local:HttpEndpoint:Urls"] = "http://127.0.0.1:0";
                 }
             }
-            var configuration = ApplicationIdentityServiceConfiguration.Create( TestHelper.Monitor, c, basePath: TestHelper.TestProjectFolder );
-            Throw.CheckState( "Invalid identity configuration.", configuration != null );
-            builder.Services.AddSingleton( configuration );
+            // The "AppIdentity" section of the host's configuration: the generated code reads the configured singleton
+            // from it (a relative store is resolved against the content root, the test project folder).
+            builder.Configuration.AddInMemoryCollection( c.AsEnumerable() );
             // The monitor of the work outside the requests (the requests have the one of their ScopedHttpContext).
             builder.Services.AddScoped<IActivityMonitor, ActivityMonitor>();
             builder.Services.AddScoped( sp => sp.GetRequiredService<IActivityMonitor>().ParallelLogger );

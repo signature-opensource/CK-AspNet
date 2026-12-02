@@ -28,17 +28,17 @@ public class InstanceTests
     {
         var c = Create( ("Instances:0", "Red"), ("Instances:1", "Blue"),
                         ("Instance", "blue"),
-                        ("CK-AppIdentity:FullName", "Sample/$Trolley-{Name}/#Dev"),
-                        ("CK-AppIdentity:Local:HttpEndpoint:Urls", "http://localhost:{5400+Index}"),
-                        ("CK-AppIdentity:Parties:0:Instances:0", "Paris"),
-                        ("CK-AppIdentity:Parties:0:FullName", "Shop-{Name}/$Shop-{Name}-of-{CK.AppHost.Tests.Name}"),
+                        ("AppIdentity:FullName", "Sample/$Trolley-{Name}/#Dev"),
+                        ("AppIdentity:Local:HttpEndpoint:Urls", "http://localhost:{5400+Index}"),
+                        ("AppIdentity:Remotes:Shop-{Name}:Instances:0", "Paris"),
+                        ("AppIdentity:Remotes:Shop-{Name}:FullName", "Shop-{Name}/$Shop-{Name}-of-{CK.AppHost.Tests.Name}"),
                         ("CK-Monitoring:GrandOutput:Handlers:TextFile:Path", "Text/{Name}") );
         CKomposableAppHost.ApplyInstance( TestHelper.Monitor, c, _host );
-        c["CK-AppIdentity:FullName"].ShouldBe( "Sample/$Trolley-Blue/#Dev" );
-        c["CK-AppIdentity:Local:HttpEndpoint:Urls"].ShouldBe( "http://localhost:5402" );
+        c["AppIdentity:FullName"].ShouldBe( "Sample/$Trolley-Blue/#Dev" );
+        c["AppIdentity:Local:HttpEndpoint:Urls"].ShouldBe( "http://localhost:5402" );
         c["CK-Monitoring:GrandOutput:Handlers:TextFile:Path"].ShouldBe( "Text/Blue" );
-        // A tenant template: its own placeholders are resolved by CK.AppIdentity, the App's qualified ones here.
-        c["CK-AppIdentity:Parties:0:FullName"].ShouldBe( "Shop-{Name}/$Shop-{Name}-of-Blue" );
+        // A remote template: its own placeholders are resolved by CK.AppIdentity, the App's qualified ones here.
+        c["AppIdentity:Remotes:Shop-{Name}:FullName"].ShouldBe( "Shop-{Name}/$Shop-{Name}-of-Blue" );
     }
 
     [Test]
@@ -55,12 +55,12 @@ public class InstanceTests
     public void a_secret_handle_can_use_the_placeholders_of_the_instance()
     {
         var c = Create( ("InstanceCount", "2"), ("Instance", "2"),
-                        ("CK-AppIdentity:Local:Key:$SECRET", "Worker:{Name}:Key"),
+                        ("AppIdentity:Local:Key:$SECRET", "Worker:{Name}:Key"),
                         ("Secrets:Worker:1:Key", "one"),
                         ("Secrets:Worker:2:Key", "two") );
         CKomposableAppHost.ApplyInstance( TestHelper.Monitor, c, _host );
         CKomposableAppHost.ApplySecrets( TestHelper.Monitor, c );
-        c["CK-AppIdentity:Local:Key"].ShouldBe( "two" );
+        c["AppIdentity:Local:Key"].ShouldBe( "two" );
     }
 
     [Test]
