@@ -60,7 +60,7 @@ public sealed class HttpEndpointFeatureDriver : ApplicationIdentityStaticFeature
     // DefaultEndpointUrl: the configured "Url" of the Kestrel endpoint named by "DefaultEndpoint".
     // Options: the enabled options of the endpoint, initialized, in their order.
     sealed record EndpointConfiguration( string[]? Urls,
-                                         IConfiguration? Kestrel,
+                                         ImmutableConfigurationSection? Kestrel,
                                          string? DefaultEndpointUrl,
                                          IReadOnlyList<HttpEndpointOption> Options,
                                          string? ServerUrl );

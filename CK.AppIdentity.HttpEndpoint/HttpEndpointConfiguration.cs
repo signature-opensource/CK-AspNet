@@ -26,7 +26,7 @@ public sealed class HttpEndpointConfiguration : IConfigurationModel
     /// <see cref="Urls"/>.
     /// </summary>
     [ConfigurationSchema( "https://json.schemastore.org/appsettings.json#/definitions/kestrel" )]
-    public IConfiguration? Kestrel { get; init; }
+    public ImmutableConfigurationSection? Kestrel { get; init; }
 
     /// <summary>
     /// Gets the name of the Kestrel endpoint ("Kestrel:Endpoints:{name}") whose "Url" is the default URL of the endpoint
