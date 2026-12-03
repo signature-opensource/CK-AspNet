@@ -96,7 +96,7 @@ public class HostProjectTargetsTests
             exitCode.ShouldBe( 0, output );
             var (runCode, runOutput) = await DotNetAsync( $"run --project \"{host.Path}\" --no-build" );
             runCode.ShouldBe( 0, runOutput );
-            // The host is a party (its manifest in the "#Dev" folder: the targets of CK.AppIdentity.Hosting).
+            // The host is a party (its manifest in the "#Dev" folder: the targets of CK.AppIdentity).
             var (_, party) = await DotNetAsync( $"msbuild \"{host.AppendPart( "Demo.Host.csproj" ).Path}\" -getProperty:CKAppIdentityParty -nologo" );
             party.Trim().ShouldBe( "true" );
             // It runs in its project folder (its content root).

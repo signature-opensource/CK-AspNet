@@ -51,7 +51,6 @@ public class InProcessHttpEndpointOptionTests
         };
         configure( values );
         b.Configuration.AddInMemoryCollection( values );
-        b.AddApplicationIdentityServiceConfiguration();
         b.Services.AddScoped<IActivityMonitor, ActivityMonitor>();
         b.Services.AddScoped( sp => sp.GetRequiredService<IActivityMonitor>().ParallelLogger );
         b.ConfigureHttpEndpoint( web => web.AppendApplicationBuilder( a =>
@@ -63,6 +62,7 @@ public class InProcessHttpEndpointOptionTests
             } );
         } ) );
         b.Services.AddStObjMap( TestHelper.Monitor, _map );
+        _map.ConfigureHost( b );
         return b.CKBuild();
     }
 

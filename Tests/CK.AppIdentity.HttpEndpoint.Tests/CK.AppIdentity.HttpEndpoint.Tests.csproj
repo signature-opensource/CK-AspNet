@@ -4,7 +4,6 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="CK.AppIdentity.Hosting" Version="3.0.0-0.uc.4.ci.260" />
     <PackageReference Include="CK.AppIdentity.Engine" Version="3.0.0-0.uc.4.ci.260" />
     <PackageReference Include="CK.Testing.AppIdentity" Version="3.0.0-0.uc.4.ci.260" />
     <PackageReference Include="CK.Testing.Engine" Version="37.0.0-0.uc.4.ci.128" />

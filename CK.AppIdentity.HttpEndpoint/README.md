@@ -53,8 +53,8 @@ host's code doesn't depend on the packages:
 ```csharp
 var builder = Host.CreateApplicationBuilder( args );
 builder.UseCKMonitoring();
-builder.AddApplicationIdentityServiceConfiguration();
 builder.Services.AddStObjMap( monitor, map );
+map.ConfigureHost( builder );
 var host = builder.CKBuild();
 ```
 

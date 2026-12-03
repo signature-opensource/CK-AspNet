@@ -95,11 +95,11 @@ public class HttpEndpointTests
         };
         configure?.Invoke( values );
         b.Configuration.AddInMemoryCollection( values );
-        b.AddApplicationIdentityServiceConfiguration();
         b.Services.AddScoped<IActivityMonitor, ActivityMonitor>();
         b.Services.AddScoped( sp => sp.GetRequiredService<IActivityMonitor>().ParallelLogger );
         builder?.Invoke( b );
         b.Services.AddStObjMap( TestHelper.Monitor, _map );
+        _map.ConfigureHost( b );
         return b.CKBuild();
     }
 

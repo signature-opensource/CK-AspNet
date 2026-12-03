@@ -67,11 +67,11 @@ static IHost Build( string[] args,
     builder.Services.AddSystemd();
 
     builder.UseCKMonitoring();
-    builder.AddApplicationIdentityServiceConfiguration();
     // The monitor of the work outside the requests (the requests of the HttpEndpoints have the one of their ScopedHttpContext).
     builder.Services.AddScoped<IActivityMonitor, ActivityMonitor>();
     builder.Services.AddScoped( sp => sp.GetRequiredService<IActivityMonitor>().ParallelLogger );
     builder.Services.AddStObjMap( monitor, map );
+    map.ConfigureHost( builder );
     return builder.CKBuild();
 }
 ```
@@ -233,7 +233,7 @@ host):
 - **A published host has no XML documentation**: `PublishDocumentationFiles` and `PublishReferencesDocumentationFiles`
   default to false.
 - **The host is a party** of the `#Dev` folder of the development solution: the package sets `CKAppIdentityParty` to
-  `true` (see [CK.AppIdentity.Hosting](https://github.com/signature-opensource/CK-AppIdentity/blob/stable/CK.AppIdentity.Hosting/README.md)).
+  `true` (see [CK.AppIdentity](https://github.com/signature-opensource/CK-AppIdentity/blob/stable/CK.AppIdentity/README.md#the-dev-folder-of-a-development-solution)).
 
 - **A host marks itself** with `CKIsAppHost` (`true`): a package of its App can depend on it (CK.AppHost.Desktop makes
   the host a `WinExe`, a Builder that references the same App is not a host).
@@ -257,6 +257,6 @@ A host project is a plain executable of the base SDK, whatever it runs (a web se
 
 ## Requires
 
-- `CK.AppIdentity.Hosting` (and through it `CK.Monitoring.Hosting`): the application identity, the monitoring.
+- `CK.AppIdentity` (and through it `CK.Monitoring.Hosting`): the application identity, the "#Dev" folder, the monitoring.
 - `CK.StObj.Model`: the generated code.
 - `Microsoft.Extensions.Hosting.WindowsServices` and `Microsoft.Extensions.Hosting.Systemd`: the service support.
