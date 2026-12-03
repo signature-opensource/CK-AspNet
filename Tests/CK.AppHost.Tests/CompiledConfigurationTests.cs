@@ -1,5 +1,6 @@
 using CK.Core;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using NUnit.Framework;
 using Shouldly;
 using System.Collections.Generic;
@@ -13,6 +14,8 @@ public class CompiledConfigurationTests
     sealed class FakeMap( CompiledConfiguration c ) : ICKomposableMap
     {
         public CompiledConfiguration CompiledConfiguration => c;
+
+        public void ConfigureHost( IHostApplicationBuilder builder ) { }
     }
 
     [Test]
