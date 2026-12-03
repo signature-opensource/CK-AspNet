@@ -32,11 +32,11 @@ static IHost Build( string[] args,
                         ? AppContext.BaseDirectory
                         : null;
     var settings = new HostApplicationBuilderSettings { Args = args, ContentRootPath = contentRoot };
-    var burntEnvironment = GetBurntEnvironmentName( map );
+    var burntEnvironment = map.EnvironmentName;
     if( burntEnvironment != null && !HasEnvironmentName( args ) )
     {
         settings.EnvironmentName = burntEnvironment;
-        monitor.Info( $"The environment of the host is the one of its party: '{burntEnvironment}'." );
+        monitor.Info( $"The environment of the host is the one set by its build: '{burntEnvironment}'." );
     }
     var builder = Host.CreateApplicationBuilder( settings );
     ((IHostApplicationBuilder)builder).Properties[typeof( IActivityMonitor )] = monitor;
@@ -81,7 +81,8 @@ static IHost Build( string[] args,
   the web servers of [CK.AppIdentity.HttpEndpoint](../CK.AppIdentity.HttpEndpoint/README.md)), and in its configuration.
 - **The generated code** is loaded from the entry assembly (the host).
 - **The environment of the party is the reference:** a host built for a deployment (CK.AppDeployment) has the full name
-  of its party (`"AppIdentity:FullName"`) burnt in its generated code (`Sample/Auth3/$Front/#Production`): its environment (`Production`) is the
+  of its party burnt in its generated code (`Sample/Auth3/$Front/#Production`) and CK.AppIdentity sets the
+  `EnvironmentName` of its map (`ICKomposableMap`) from it: this environment (`Production`) is the
   .NET environment of the host when neither the command line (`--environment`) nor the environment variables
   (`DOTNET_ENVIRONMENT`, `ASPNETCORE_ENVIRONMENT`) give one. A development build burns nothing. CK.AppIdentity checks
   them at start: a `#Dev` party in a host that is not in Development is a warning, another party in a host in

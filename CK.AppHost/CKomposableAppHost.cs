@@ -200,11 +200,11 @@ public static class CKomposableAppHost
                             ? AppContext.BaseDirectory
                             : null;
         var settings = new HostApplicationBuilderSettings { Args = args, ContentRootPath = contentRoot };
-        var burntEnvironment = GetBurntEnvironmentName( map );
+        var burntEnvironment = map.EnvironmentName;
         if( burntEnvironment != null && !HasEnvironmentName( args ) )
         {
             settings.EnvironmentName = burntEnvironment;
-            monitor.Info( $"The environment of the host is the one of its party: '{burntEnvironment}'." );
+            monitor.Info( $"The environment of the host is the one set by its build: '{burntEnvironment}'." );
         }
         var builder = Host.CreateApplicationBuilder( settings );
         ((IHostApplicationBuilder)builder).Properties[typeof( IActivityMonitor )] = monitor;
@@ -286,21 +286,6 @@ public static class CKomposableAppHost
         return !string.IsNullOrEmpty( Environment.GetEnvironmentVariable( "DOTNET_CONTENTROOT" ) )
                || !string.IsNullOrEmpty( Environment.GetEnvironmentVariable( "ASPNETCORE_CONTENTROOT" ) )
                || args.Any( a => a.TrimStart( '-', '/' ).StartsWith( HostDefaults.ContentRootKey, StringComparison.OrdinalIgnoreCase ) );
-    }
-
-    /// <summary>
-    /// The .NET environment of a host built for a deployment: the environment of the full name of its party, burnt by its
-    /// build ("Sample/$Front/#Production" is "Production"). Null for a development build (nothing is burnt).
-    /// </summary>
-    internal static string? GetBurntEnvironmentName( ICKomposableMap map )
-    {
-        if( !map.CompiledConfiguration.Values.TryGetValue( "AppIdentity:FullName", out var fullName )
-            || fullName == null )
-        {
-            return null;
-        }
-        var environment = fullName.Split( '/' ).LastOrDefault( p => p.StartsWith( '#' ) );
-        return environment == null || environment == CoreApplicationIdentity.DefaultEnvironmentName ? null : environment[1..];
     }
 
     /// <summary>

@@ -15,6 +15,8 @@ public class CompiledConfigurationTests
     {
         public CompiledConfiguration CompiledConfiguration => c;
 
+        public string? EnvironmentName => null;
+
         public void ConfigureHost( IHostApplicationBuilder builder ) { }
     }
 
@@ -65,14 +67,5 @@ public class CompiledConfigurationTests
         configuration.AddInMemoryCollection( new Dictionary<string, string?> { { "Host:Delay", "3712" } } );
         CKomposableAppHost.ApplyCompiledConfiguration( TestHelper.Monitor, configuration, new FakeMap( CompiledConfiguration.Empty ) );
         configuration["Host:Delay"].ShouldBe( "3712" );
-    }
-
-    [TestCase( "Sample/$Front/#Production", "Production" )]
-    [TestCase( "Sample/$Front", null )]
-    [TestCase( null, null )]
-    public void the_burnt_environment_is_the_one_of_the_party( string? fullName, string? environment )
-    {
-        KeyValuePair<string, string?>[] values = fullName == null ? [] : [new( "AppIdentity:FullName", fullName )];
-        CKomposableAppHost.GetBurntEnvironmentName( new FakeMap( new CompiledConfiguration( values, [] ) ) ).ShouldBe( environment );
     }
 }
