@@ -59,7 +59,7 @@ static IHost Build( string[] args,
     // A fleet: the instance is chosen before anything reads the configuration.
     ApplyInstance( monitor, builder.Configuration, assembly );
 
-    // The secrets last: a handle may be a burnt value, or a value of the instance.
+    // The secrets last: a handle may be a value of the instance (a secret of the Compile level is burnt by its value).
     ApplySecrets( monitor, builder.Configuration );
 
     // Both do nothing when the process doesn't run as a service.
@@ -131,7 +131,8 @@ packages of the App decide how it runs.
 ## The secrets
 
 A secret is never written in a configuration file: its place holds a handle, `{ "$SECRET": "<Name>" }`
-(`ConfigurationSecret` of CK.ResourceSpace.Abstractions; the builder projects it, or burns it, as is). The bootstrap
+(`ConfigurationSecret` of CK.Abstractions; the builder projects it as is, or burns the value of a secret of the
+Compile level). The bootstrap
 replaces each handle by the value of the configuration key `Secrets:<Name>`, through a last configuration source:
 
 ```jsonc
