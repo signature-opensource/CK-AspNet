@@ -77,7 +77,7 @@ public class SecretTests
         CKomposableAppHost.ApplySecrets( TestHelper.Monitor, c );
         c["Local:KeyManagement:KeyRingKey"].ShouldBe( "ring-key", "One final line break is removed." );
         c["Local:KeyManagement:EnlistTicket"].ShouldBe( "ckt1.ticket", "\"__\" separates the segments of the name." );
-        c["Other"].ShouldBe( "two lines\r\nkept" );
+        c["Other"].ShouldBe( "two lines\r\nkept", StringComparer.Ordinal );
         c["Secrets:.hidden"].ShouldBeNull();
     }
 
