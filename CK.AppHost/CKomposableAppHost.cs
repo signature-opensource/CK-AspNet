@@ -209,8 +209,10 @@ public static class CKomposableAppHost
         var builder = Host.CreateApplicationBuilder( settings );
         ((IHostApplicationBuilder)builder).Properties[typeof( IActivityMonitor )] = monitor;
         if( IsPublished() ) LogPublished( monitor, assembly );
-        // The secrets of the development: the "#Dev/Secrets.json" of the solution (where the "#Dev/Store" is).
-        if( builder.Environment.IsDevelopment() && !LocalDevSolution.SolutionFolder.IsEmptyPath )
+        // The secrets of the development: the "#Dev/Secrets.json" of the solution (where the "#Dev/Store" is), and the
+        // development defaults of the handles.
+        var isDevSolution = builder.Environment.IsDevelopment() && !LocalDevSolution.SolutionFolder.IsEmptyPath;
+        if( isDevSolution )
         {
             AddSecretsFile( monitor, builder.Configuration, LocalDevSolution.SolutionFolder.AppendPart( "#Dev" ).AppendPart( ConfigurationSecret.DevFileName ) );
         }
@@ -228,7 +230,7 @@ public static class CKomposableAppHost
         ApplyInstance( monitor, builder.Configuration, assembly );
 
         // The secrets last: a handle may be a value of the instance (a secret of the Compile level is burnt by its value).
-        ApplySecrets( monitor, builder.Configuration );
+        ApplySecrets( monitor, builder.Configuration, useDevDefaults: isDevSolution );
 
         // Both do nothing when the process doesn't run as a service.
         builder.Services.AddWindowsService();
@@ -408,12 +410,18 @@ public static class CKomposableAppHost
     /// development), becomes the value of "&lt;path&gt;" through a last configuration source. A missing secret throws (all the
     /// missing names at once), except for an optional handle (<c>{ "$SECRET?": "&lt;Name&gt;" }</c>): "&lt;path&gt;" stays
     /// absent (the missing optional names are logged). The values are never logged.
+    /// In development (where "#Dev/Secrets.json" is read), a missing secret whose handle has a development default
+    /// (<c>{ "$SECRET": "&lt;Name&gt;", "$DEV_DEFAULT": "&lt;value&gt;" }</c>) takes it: the lowest priority.
     /// </summary>
-    internal static void ApplySecrets( IActivityMonitor monitor, ConfigurationManager configuration )
+    /// <param name="monitor">The monitor to use.</param>
+    /// <param name="configuration">The configuration.</param>
+    /// <param name="useDevDefaults">Whether the development defaults of the handles are used.</param>
+    internal static void ApplySecrets( IActivityMonitor monitor, ConfigurationManager configuration, bool useDevDefaults = false )
     {
         List<KeyValuePair<string, string?>>? resolved = null;
         SortedSet<string>? missing = null;
         SortedSet<string>? missingOptional = null;
+        SortedSet<string>? defaulted = null;
         // In the order of the paths: the reported spelling of a name doesn't depend on the order of the sources.
         foreach( var (path, name) in configuration.AsEnumerable().OrderBy( kv => kv.Key, StringComparer.Ordinal ) )
         {
@@ -423,6 +431,11 @@ public static class CKomposableAppHost
                 Throw.InvalidOperationException( $"Invalid secret name '{name}' at '{path}': a name is made of segments separated by ':' made of letters, digits, '_' and '-'." );
             }
             var value = configuration[$"{ConfigurationSecret.SectionName}:{name}"];
+            if( value == null && useDevDefaults && configuration[$"{valuePath}:{ConfigurationSecret.DevDefaultKey}"] is string devDefault )
+            {
+                value = devDefault;
+                (defaulted ??= new SortedSet<string>( StringComparer.OrdinalIgnoreCase )).Add( name );
+            }
             if( value == null ) (isOptional ? missingOptional ??= new SortedSet<string>( StringComparer.OrdinalIgnoreCase ) : missing ??= new SortedSet<string>( StringComparer.OrdinalIgnoreCase )).Add( name );
             else (resolved ??= new List<KeyValuePair<string, string?>>()).Add( new KeyValuePair<string, string?>( valuePath, value ) );
         }
@@ -438,6 +451,10 @@ public static class CKomposableAppHost
         {
             configuration.AddInMemoryCollection( resolved );
             monitor.Info( $"{resolved.Count} secret(s) resolved." );
+        }
+        if( defaulted != null )
+        {
+            monitor.Info( $"Secret(s) '{defaulted.Concatenate( "', '" )}' given by their development default (\"{ConfigurationSecret.DevDefaultKey}\")." );
         }
     }
 
