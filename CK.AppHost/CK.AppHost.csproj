@@ -5,7 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="CK.AppIdentity" Version="4.0.0-0.uc.6" />
+    <PackageReference Include="CK.AppIdentity" Version="4.0.0-0.uc.6.ci.26" />
     <PackageReference Include="CK.StObj.Model" Version="37.0.0-0.uc.6" />
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.14" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="10.0.14" />
