@@ -169,6 +169,12 @@ replaces each handle by the value of the configuration key `Secrets:<Name>`, thr
   ```json
   { "Google": { "ClientSecret": "..." } }
   ```
+
+  A handle may have a development default, a known, risk-free value (a public test secret, an Integrated Security
+  connection string), so that a fresh clone runs without its `#Dev/Secrets.json`:
+  `{ "$SECRET": "Duende:ClientSecret", "$DEV_DEFAULT": "secret" }`. It has the lowest priority (any source wins) and is
+  used in development only: the builder of a deployment removes it, a missing secret fails the start of any other host.
+  The names given by their default are logged.
 - **A missing secret fails the start**, with all the missing names at once. A value is never logged. Like any failure of
   `CKomposableAppHost.Run` (an invalid configuration, a port already in use), it is written on the standard error and logged, and the
   process exits with the code 1: never an unhandled exception (an abort, a core dump on Linux). When the failure happens

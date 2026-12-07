@@ -52,6 +52,28 @@ public class SecretTests
         c["C"].ShouldBe( "3" );
     }
 
+    [Test]
+    public void a_development_default_is_the_lowest_priority_and_used_in_development_only()
+    {
+        (string, string)[] values = [("A:$SECRET", "One"), ("A:$DEV_DEFAULT", "default-1"),
+                                     ("B:$SECRET", "Two"), ("B:$DEV_DEFAULT", "default-2"), ("Secrets:Two", "2"),
+                                     ("C:$SECRET?", "Three"), ("C:$DEV_DEFAULT", "default-3")];
+        var c = Create( values );
+        using( TestHelper.Monitor.CollectTexts( out var texts ) )
+        {
+            CKomposableAppHost.ApplySecrets( TestHelper.Monitor, c, useDevDefaults: true );
+            texts.ShouldContain( "Secret(s) 'One', 'Three' given by their development default (\"$DEV_DEFAULT\")." );
+        }
+        c["A"].ShouldBe( "default-1" );
+        c["B"].ShouldBe( "2" );
+        c["C"].ShouldBe( "default-3" );
+        // Outside the development, a development default is never used.
+        c = Create( values );
+        Util.Invokable( () => CKomposableAppHost.ApplySecrets( TestHelper.Monitor, c ) )
+            .ShouldThrow<InvalidOperationException>()
+            .Message.ShouldStartWith( "Missing secret(s) 'One':" );
+    }
+
     static string NewSecretsFolder( string name )
     {
         var folder = Path.Combine( TestHelper.TestProjectFolder, "Obj", "Secrets", name );
