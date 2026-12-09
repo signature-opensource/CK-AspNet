@@ -5,8 +5,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="CK.Abstractions" Version="33.0.0-0.uc.8" />
-    <PackageReference Include="CK.PerfectEvent" Version="30.0.0-0.uc.3" />
+    <PackageReference Include="CK.Abstractions" Version="33.0.0--ci.26" />
+    <PackageReference Include="CK.PerfectEvent" Version="30.0.0--ci.11" />
   </ItemGroup>
 
   <ItemGroup>
