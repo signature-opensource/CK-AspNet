@@ -4,6 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="CK.StObj.Model" Version="37.0.0" />
+    <PackageReference Include="CK.StObj.Model" Version="37.0.1--ci.2" />
   </ItemGroup>
 </Project>
