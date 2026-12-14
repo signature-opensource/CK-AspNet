@@ -91,7 +91,7 @@ static IHost Build( string[] args,
   thread of the process), and returns the exit code of the process. An `IAppHostRunner` of the generated code, if
   any, runs the host instead (see below).
 - **A fleet runs one of its instances:** when the configuration has `"InstanceCount"`, `"Instances"` or
-  `"MaxInstanceCount"` at its root (a fleet App, projected from its builder's `ckonf.json`), the `"Instance"` key
+  `"MaxInstanceCount"` at its root (a fleet App, projected from its builder's `ckonf.jsonc`), the `"Instance"` key
   (`--Instance=Red` on the command line, an index or a name) chooses the instance, and a last configuration source holds
   the values whose placeholders it resolves (`{Index}`, `{Name}`, `{n+Index}`, and `{App.Name}` for the App whose host
   assembly is "App.Host": see `ConfigurationTemplate` in CK.Configuration). An Opened fleet (`"MaxInstanceCount"`) also
