@@ -6,7 +6,7 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="CK.AppIdentity" Version="4.0.1-0.configurator.3.ci.22" />
+    <PackageReference Include="CK.AppIdentity" Version="4.0.1" />
   </ItemGroup>
 
   <ItemGroup>
