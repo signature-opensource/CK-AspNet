@@ -58,6 +58,7 @@ public sealed class ForwardedHeadersOption : HttpEndpointOption
 /// <summary>
 /// The configuration of the <see cref="ForwardedHeadersOption"/>.
 /// </summary>
+[ConfigurationModel]
 public sealed class ForwardedHeadersOptionConfiguration : IConfigurationModel
 {
     /// <summary>
