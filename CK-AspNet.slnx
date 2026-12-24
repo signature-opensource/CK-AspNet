@@ -5,6 +5,7 @@
     <File Path="NuGet.config" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="Tests/CK.AppIdentity.HttpEndpoint.CKonf.Tests/CK.AppIdentity.HttpEndpoint.CKonf.Tests.csproj" />
     <Project Path="Tests/CK.AppHost.Tests/CK.AppHost.Tests.csproj" />
     <Project Path="Tests/CK.AppIdentity.HttpEndpoint.Tests/CK.AppIdentity.HttpEndpoint.Tests.csproj" />
     <Project Path="Tests/CK.AspNet.Tests/CK.AspNet.Tests.csproj" />
@@ -13,6 +14,7 @@
   </Folder>
   <Project Path="CK.AppHost/CK.AppHost.csproj" />
   <Project Path="CK.AppIdentity.HttpEndpoint/CK.AppIdentity.HttpEndpoint.csproj" />
+  <Project Path="CK.AppIdentity.HttpEndpoint.CKonf/CK.AppIdentity.HttpEndpoint.CKonf.csproj" />
   <Project Path="CK.AppIdentity.HttpEndpoint.InProcess/CK.AppIdentity.HttpEndpoint.InProcess.csproj" />
   <Project Path="CK.AspNet.WebSocket/CK.AspNet.WebSocket.csproj" />
   <Project Path="CK.AspNet.WebSocketChannel/CK.AspNet.WebSocketChannel.csproj" />
